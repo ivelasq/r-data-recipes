@@ -234,7 +234,7 @@ install_all <- function(x) {
   install.packages(x, quiet = TRUE)
 }
 # install all R packages in pkg_list
-purrr::quietly(purrr::walk(pkg_list, install_all))
+purrr::walk(pkg_list, purrr::quietly(install_all))
 ```
 
 ## Unnest all list-cols into columns
@@ -355,11 +355,12 @@ suppressPackageStartupMessages(library(tidyverse))
 library(cli)
 # define `find_var()`
 find_var <- function(x, env = globalenv()) {
-  obj_idx <- ls(envir = env)[-which(ls(envir = env) == "find_var")]
+  obj_idx <- setdiff(ls(envir = env), "find_var")
   vars <- NULL
   for (i in seq_along(obj_idx)) {
-    if (is.data.frame(get(obj_idx[i]))) {
-      var <- grep(x, names(get(obj_idx[i])), value = TRUE)
+    obj <- get(obj_idx[i], envir = env)
+    if (is.data.frame(obj)) {
+      var <- grep(x, names(obj), value = TRUE)
       if (length(var) > 0L) {
         vars <- c(vars, str_glue("{obj_idx[i]}${var}"))
       }
